@@ -27,14 +27,12 @@ export function BrandEmblem({ height = 46 }) {
   return <Crop x={330} y={40} w={705} h={350} height={height} alt="iEducation emblem" />;
 }
 
-export function BrandLockup({ light = false }) {
+// The original logo artwork (emblem, wordmark and tagline), shown unaltered — only the
+// empty margins and the service row beneath it are trimmed so it fits the header.
+export function BrandLockup({ light = false, height = 68 }) {
   return (
     <Link to="/" className={`brand ${light ? 'brand--light' : ''}`} aria-label="iEducation home">
-      <BrandEmblem height={42} />
-      <span className="brand__text">
-        <span className="brand__name"><b>i</b>Education</span>
-        <span className="brand__tag">Explore · Learn · Achieve</span>
-      </span>
+      <Crop x={190} y={36} w={990} h={548} height={height} alt="iEducation – Explore, Learn, Achieve" />
     </Link>
   );
 }

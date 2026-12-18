@@ -13,7 +13,7 @@ export default function Footer() {
   const subscribe = (e) => {
     e.preventDefault();
     if (!/\S+@\S+\.\S+/.test(email)) return;
-    createLead({ name: 'Newsletter subscriber', email, phone: '', region: 'international', type: 'newsletter', message: 'Subscribed to admission updates' });
+    createLead({ name: 'Newsletter subscriber', email, phone: '', region: 'undecided', type: 'newsletter', message: 'Subscribed to admission updates', consent: { contact: true, email: true, whatsapp: false } });
     trackLead({ form: 'newsletter' });
     setDone(true);
   };
@@ -24,7 +24,7 @@ export default function Footer() {
         <div className="container footer-grid">
           <div className="footer-brand">
             <BrandLockup light />
-            <p>Your gateway to global education. Expert, ethical admission guidance for universities in India and around the world.</p>
+            <p>Your Future. Our Guidance. Free career guidance and admission support for colleges and universities in India and abroad.</p>
             <form className="subscribe" onSubmit={subscribe}>
               {done ? <p className="subscribe__ok">Thank you! You’ll receive admission alerts by email.</p> : (
                 <>
@@ -40,21 +40,21 @@ export default function Footer() {
             <Link to="/domestic">Domestic admissions</Link>
             <Link to="/international">International admissions</Link>
             <Link to="/scholarships">Scholarships</Link>
-            <Link to="/counselling">Career guidance</Link>
+            <Link to="/career-guidance">Free career guidance</Link>
           </div>
           <div>
             <h4>Tools</h4>
             <Link to="/course-finder">Course finder</Link>
             <Link to="/compare">Compare colleges</Link>
             <Link to="/eligibility">Eligibility checker</Link>
-            <Link to="/my-applications">Track application</Link>
+            <Link to="/course-finder?view=universities">University finder</Link>
           </div>
           <div>
             <h4>Resources</h4>
             <Link to="/blog">Blog & notifications</Link>
             <Link to="/faq">FAQs</Link>
-            <Link to="/study-abroad">Study abroad guide</Link>
-            <Link to="/admissions-india">Admissions in India</Link>
+            <Link to="/about">About us</Link>
+            <Link to="/contact">Contact</Link>
           </div>
           <div>
             <h4>Contact</h4>

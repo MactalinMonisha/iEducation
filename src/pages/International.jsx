@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSEO from '../hooks/useSEO';
-import { PageHero, SectionHead, EnquiryForm } from '../components/Common';
+import { PageHero, SectionHead } from '../components/Common';
+import { EnquiryForm } from '../components/EnquiryForm';
 import UniCard, { CompareBar } from '../components/UniCard';
 import { allUniversities } from '../data';
 import { countries, intlDisciplines, predeparture } from '../data/international';
@@ -89,7 +90,7 @@ export default function International() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section" id="pre-departure">
         <div className="container two-col">
           <div>
             <SectionHead eyebrow="Pre-departure" title="Ready for take-off" intro="Every iEducation student attends a pre-departure orientation covering:" />

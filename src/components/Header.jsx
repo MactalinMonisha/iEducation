@@ -4,16 +4,17 @@ import { BrandLockup } from './Brand';
 import { useAuth } from '../context/AuthContext';
 import { CONTACT } from '../data/content';
 import { countries } from '../data/international';
+import { streams } from '../data';
 
 const MENU = [
   {
     label: 'Domestic',
     to: '/domestic',
     mega: {
-      intro: 'Admissions to leading universities and colleges across India.',
+      intro: 'Admissions to colleges and universities across India.',
       cols: [
-        { title: 'Explore', links: [['Universities in India', '/domestic'], ['Undergraduate programmes', '/course-finder?region=domestic&level=UG'], ['Postgraduate programmes', '/course-finder?region=domestic&level=PG']] },
-        { title: 'Plan', links: [['Eligibility checker', '/eligibility'], ['Scholarships in India', '/scholarships?region=domestic'], ['Admission notifications', '/blog']] },
+        { title: 'Streams', links: streams.map((s) => [s.name, `/domestic?stream=${s.id}`]) },
+        { title: 'Plan', links: [['All colleges in India', '/domestic#colleges'], ['Entrance exams', '/domestic#exams'], ['Eligibility checker', '/eligibility'], ['Scholarships in India', '/scholarships?region=domestic#list']] },
       ],
     },
   },
@@ -21,26 +22,27 @@ const MENU = [
     label: 'International',
     to: '/international',
     mega: {
-      intro: 'Study abroad with country-wise guidance, from shortlist to visa.',
+      intro: 'Study abroad with country-by-country guidance, from shortlist to visa.',
       cols: [
-        { title: 'Destinations', links: countries.slice(0, 6).map((c) => [`${c.flag}  ${c.name}`, `/international/${c.id}`]) },
-        { title: 'Plan', links: [['All universities abroad', '/international#universities'], ['Visa & pre-departure', '/international#visa'], ['Scholarships abroad', '/scholarships?region=international']] },
+        { title: 'Destinations', links: countries.map((c) => [`${c.flag}  ${c.name}`, `/international/${c.id}`]) },
+        { title: 'Plan', links: [['All universities abroad', '/international#universities'], ['Visa guidance', '/international#visa'], ['Pre-departure', '/international#pre-departure'], ['Scholarships abroad', '/scholarships?region=international#list']] },
       ],
     },
   },
+  { label: 'Career Guidance', to: '/career-guidance' },
   {
-    label: 'Tools',
+    label: 'Find',
     to: '/course-finder',
     mega: {
-      intro: 'Smart tools to find, compare and qualify for the right programme.',
+      intro: 'Search courses and universities, compare them and check your eligibility.',
       cols: [
-        { title: 'Discover', links: [['Course finder', '/course-finder'], ['Compare colleges', '/compare'], ['Eligibility checker', '/eligibility']] },
-        { title: 'Your journey', links: [['My applications', '/my-applications'], ['Book counselling', '/counselling'], ['Scholarships', '/scholarships']] },
+        { title: 'Search', links: [['Course finder', '/course-finder?view=courses'], ['University finder', '/course-finder?view=universities']] },
+        { title: 'Decide', links: [['Compare colleges', '/compare'], ['Eligibility checker', '/eligibility']] },
       ],
     },
   },
-  { label: 'Blog', to: '/blog' },
-  { label: 'FAQ', to: '/faq' },
+  { label: 'Scholarships', to: '/scholarships' },
+  { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ];
 
@@ -66,8 +68,8 @@ export default function Header() {
           <nav aria-label="Utility">
             <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`}>{CONTACT.phone}</a>
             <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-            <Link to="/study-abroad">Study Abroad 2027</Link>
-            <Link to="/admin">Staff login</Link>
+            <Link to="/blog">Blog</Link>
+            <Link to="/faq">FAQ</Link>
           </nav>
         </div>
       </div>
@@ -89,7 +91,7 @@ export default function Header() {
                       <div className="mega__intro">
                         <span className="eyebrow">{m.label}</span>
                         <p>{m.mega.intro}</p>
-                        <Link to={m.to} className="link-arrow">Explore {m.label.toLowerCase()} →</Link>
+                        <Link to={m.to} className="link-arrow">Explore →</Link>
                       </div>
                       {m.mega.cols.map((c) => (
                         <div key={c.title} className="mega__col">
@@ -106,16 +108,16 @@ export default function Header() {
           <div className="nav__actions">
             {student ? (
               <div className="user-chip">
-                <Link to="/my-applications" className="user-chip__name" title="My applications">
+                <Link to="/my-applications" className="user-chip__name" title="My enquiries">
                   <span className="avatar">{student.name?.[0] || 'S'}</span>
                   <span>{student.name?.split(' ')[0]}</span>
                 </Link>
                 <button className="btn btn--ghost btn--sm" onClick={() => { logoutStudent(); nav('/'); }}>Log out</button>
               </div>
             ) : (
-              <Link to="/login" className="btn btn--ghost btn--sm">Log in</Link>
+              <Link to="/register" className="btn btn--ghost btn--sm">Register</Link>
             )}
-            <Link to="/counselling" className="btn btn--gold btn--sm">Free Counselling</Link>
+            <Link to="/career-guidance" className="btn btn--gold btn--sm">Free Career Guidance</Link>
           </div>
         </nav>
       </div>

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useSEO from '../hooks/useSEO';
-import { uniById } from '../data';
-import { EnquiryForm, Monogram } from '../components/Common';
+import { uniById, slugify } from '../data';
+import { Monogram } from '../components/Common';
+import { EnquiryForm } from '../components/EnquiryForm';
 import { CompareBar } from '../components/UniCard';
 import useCompare from '../hooks/useCompare';
 import { useAuth } from '../context/AuthContext';
@@ -10,7 +11,7 @@ import { trackInterest } from '../services/api';
 import { inr } from '../utils';
 import NotFound from './NotFound';
 
-export function ProgrammeTable({ programs, showSpecs = true, onApply }) {
+export function ProgrammeTable({ programs, uniId, showSpecs = true, onApply }) {
   return (
     <div className="table-wrap">
       <table className="table">
@@ -18,7 +19,7 @@ export function ProgrammeTable({ programs, showSpecs = true, onApply }) {
         <tbody>
           {programs.map((p) => (
             <tr key={p.name}>
-              <td><b>{p.name}</b><span className="muted small block">{p.discipline}</span></td>
+              <td><Link to={`/course/${uniId}--${slugify(p.name)}`}><b>{p.name}</b></Link><span className="muted small block">{p.discipline}</span></td>
               <td>{p.level}</td>
               <td>{p.duration}</td>
               <td>{inr(p.fee)}</td>
@@ -81,7 +82,7 @@ export default function DomesticDetail() {
             <ul className="checklist">{u.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
 
             <h2>Programmes, duration & fees</h2>
-            <ProgrammeTable programs={u.programs} onApply={apply} />
+            <ProgrammeTable programs={u.programs} uniId={u.id} onApply={apply} />
 
             <h2>Eligibility criteria</h2>
             <div className="grid-2 gap">

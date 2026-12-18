@@ -1,136 +1,146 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import useSEO from '../hooks/useSEO';
-import { useAuth } from '../context/AuthContext';
 import { countries } from '../data/international';
-import { allUniversities } from '../data';
-import { stats, testimonials, blogPosts } from '../data/content';
-import { EnquiryForm, Monogram, SectionHead } from '../components/Common';
-import { fmtDate } from '../utils';
+import { streams } from '../data';
+import { successStories, CONTACT } from '../data/content';
+import { SectionHead } from '../components/Common';
+import { EnquiryForm } from '../components/EnquiryForm';
+import { waLink } from '../utils';
 
-const pillars = [
-  { icon: '🎓', title: 'Domestic Admissions', text: 'Engineering, medicine, management, law, arts and sciences at India’s leading universities — with counselling for TNEA, JoSAA, NEET, CUET and more.', to: '/domestic' },
-  { icon: '🌐', title: 'International Admissions', text: 'Country-wise shortlisting, applications, scholarships, visa filing and pre-departure support for the UK, USA, Canada, Australia, Europe and Asia.', to: '/international' },
-  { icon: '🧭', title: 'Career Guidance', text: 'Psychometric assessment and one-on-one mentoring to map your strengths to the right course, college and career.', to: '/counselling' },
+const why = [
+  ['India and abroad, one team', 'Domestic and international admissions under one roof, so you can compare every option side by side.'],
+  ['Free career guidance', 'Your first counselling session is free, with no obligation to use our admission services.'],
+  ['Honest, student-first advice', 'We recommend what fits your marks, interests and budget. We never promise guaranteed admissions or scholarships.'],
+  ['A dedicated counsellor', 'One person follows your case from shortlist to application, and you can reach them by call or WhatsApp.'],
+  ['Clear costs', 'Tuition and living costs are shown as indicative ranges, with calculators to plan your budget.'],
+  ['End-to-end support', 'Applications, entrance exams, scholarships, education loans, visas and pre-departure guidance.'],
 ];
 
 const steps = [
-  ['Register', 'Create your free student profile with OTP or Google.'],
-  ['Explore', 'Search courses, compare universities and check eligibility.'],
-  ['Counsel', 'Book a free session with an expert admission counsellor.'],
-  ['Apply', 'We prepare and track every application with you.'],
-  ['Achieve', 'Offer, scholarship, visa and a confident first day.'],
+  ['Free career guidance', 'Tell us your interests, marks and goals. We map courses and careers that suit you.'],
+  ['Shortlist', 'Together we shortlist colleges and universities in India or abroad that match your profile and budget.'],
+  ['Apply', 'We help with entrance exams, documents, essays and applications, and track every deadline.'],
+  ['Fund', 'We guide you on scholarships and education loans, and plan your total cost.'],
+  ['Join', 'Admission, counselling or visa, and pre-departure support until your first day.'],
+];
+
+const financeCards = [
+  ['Scholarships', 'Government, university and international scholarships, with eligibility and how to apply.', '/scholarships#list'],
+  ['Education loans', 'How secured and collateral-free loans work, and what lenders look for.', '/scholarships#loans'],
+  ['Education cost calculator', 'Estimate tuition and living costs for your whole course.', '/scholarships#cost-calculator'],
+  ['Loan EMI calculator', 'See your monthly repayment for any loan amount, rate and tenure.', '/scholarships#emi-calculator'],
 ];
 
 export default function Home() {
-  useSEO(null, 'iEducation – expert education consultancy for domestic & international admissions. Explore universities in India and abroad, courses, fees, scholarships and visa guidance.');
-  const { student } = useAuth();
-  const featured = ['iit-madras', 'oxford', 'vit-vellore', 'toronto', 'christ-university', 'melbourne'].map((id) => allUniversities.find((u) => u.id === id));
+  useSEO(null, 'iEducation – Your Future. Our Guidance. Free career guidance and admission support for colleges and universities in India and abroad.');
+  const nav = useNavigate();
+  const [view, setView] = useState('courses');
+  const [q, setQ] = useState('');
+
+  const search = (e) => {
+    e.preventDefault();
+    const p = new URLSearchParams({ view });
+    if (q.trim()) p.set('q', q.trim());
+    nav(`/course-finder?${p}`);
+  };
 
   return (
     <>
       <section className="hero">
         <div className="hero__bg" aria-hidden style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/kamaraj-poster.jpg)` }} />
         <div className="container hero__grid">
+          <div className="hero__copy">
+            <span className="eyebrow eyebrow--gold">Domestic · International · Career Guidance</span>
+            <h1>Your Future. <em>Our Guidance.</em></h1>
+            <p className="hero__lead">Discover the right course, college and university with expert career guidance and admission support in India and abroad.</p>
+            <div className="pathways">
+              <Link to="/domestic" className="pathway">
+                <span className="pathway__icon" aria-hidden>🇮🇳</span>
+                <span><b>Domestic Admissions</b><small>Engineering, medical, arts & science, commerce, law and more</small></span>
+                <span className="pathway__go" aria-hidden>→</span>
+              </Link>
+              <Link to="/international" className="pathway">
+                <span className="pathway__icon" aria-hidden>🌍</span>
+                <span><b>International Admissions</b><small>USA, UK, Canada, Australia, Germany, Ireland and more</small></span>
+                <span className="pathway__go" aria-hidden>→</span>
+              </Link>
+            </div>
+            <div className="hero__ctas">
+              <Link to="/career-guidance" className="btn btn--gold">Get free career guidance</Link>
+              <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="btn btn--outline-light">Call {CONTACT.phone}</a>
+            </div>
+          </div>
           <figure className="hero__visual">
             <img src={`${import.meta.env.BASE_URL}images/kamaraj-poster.jpg`} alt="Education is not a privilege for a few; it is the foundation of an equal society – K. Kamaraj. iEducation – Explore, Learn, Achieve" fetchpriority="high" />
           </figure>
-          <div className="hero__copy">
-            <span className="eyebrow eyebrow--gold">Explore · Learn · Achieve</span>
-            <h1>Your gateway to <em>global</em> education.</h1>
-            <p className="hero__lead">Personalised admission guidance for the finest universities in India and around the world — from choosing the right course to the day you walk onto campus.</p>
-            <div className="hero__ctas">
-              {student ? (
-                <>
-                  <Link to="/course-finder" className="btn btn--gold">Find your course</Link>
-                  <Link to="/counselling" className="btn btn--outline-light">Book free counselling</Link>
-                </>
-              ) : (
-                <>
-                  <Link to="/register" className="btn btn--gold">Register free</Link>
-                  <Link to="/login" className="btn btn--outline-light">Student login</Link>
-                </>
-              )}
-            </div>
-            <ul className="hero__trust">
-              <li><b>5,000+</b> students guided</li>
-              <li><b>12</b> countries</li>
-              <li><b>Free</b> first counselling</li>
-            </ul>
+        </div>
+      </section>
+
+      <section className="guidance-band">
+        <div className="container guidance-band__inner">
+          <div>
+            <span className="eyebrow">Free career guidance</span>
+            <h2>Not sure what to study? Talk to a counsellor — free.</h2>
+            <p>Share your academic details and interests. A counsellor will call you back with options that fit your marks, goals and budget, in India or abroad.</p>
+          </div>
+          <ul className="checklist">
+            <li>One-on-one session by phone, video or in person</li>
+            <li>Course and career options matched to your profile</li>
+            <li>No charge and no obligation</li>
+          </ul>
+          <div className="guidance-band__cta">
+            <Link to="/career-guidance" className="btn btn--navy">Request free guidance</Link>
+            <a className="btn btn--wa" href={waLink(CONTACT.whatsapp, 'Hi iEducation, I would like free career guidance.')} target="_blank" rel="noreferrer">WhatsApp us</a>
           </div>
         </div>
       </section>
 
-      <section className="pillars">
-        <div className="container pillars__grid">
-          {pillars.map((p) => (
-            <Link to={p.to} key={p.title} className="pillar">
-              <span className="pillar__icon" aria-hidden>{p.icon}</span>
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
-              <span className="link-arrow">Learn more →</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="quote-band">
-        <div className="container quote-band__inner">
-          <span className="quote-mark" aria-hidden>“</span>
-          <blockquote>
-            Education is not a privilege for a few; it is the foundation of an equal society.
-            <cite>— K. Kamaraj</cite>
-          </blockquote>
-          <p>Inspired by the visionary who opened school doors for millions, iEducation exists to make quality higher education accessible to every deserving student.</p>
-        </div>
-      </section>
-
       <section className="section">
-        <div className="container stats">
-          {stats.map((s) => (
-            <div key={s.label} className="stat"><span className="stat__value">{s.value}</span><span className="stat__label">{s.label}</span></div>
-          ))}
+        <div className="container">
+          <SectionHead eyebrow="Course & University Finder" title="Find the right course and university" intro="Search programmes and institutions in India and abroad. Filter by level, stream, country or state, fees and eligibility." />
+          <form className="finder-box card" onSubmit={search}>
+            <div className="seg seg--sm" role="tablist">
+              <button type="button" role="tab" aria-selected={view === 'courses'} className={view === 'courses' ? 'is-active' : ''} onClick={() => setView('courses')}>Courses</button>
+              <button type="button" role="tab" aria-selected={view === 'universities'} className={view === 'universities' ? 'is-active' : ''} onClick={() => setView('universities')}>Universities</button>
+            </div>
+            <div className="finder-box__row">
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={view === 'courses' ? 'Search a course, e.g. B.Tech CSE, MBBS, Data Science' : 'Search a university, college or city'} aria-label="Search" />
+              <button className="btn btn--navy">Search</button>
+            </div>
+            <div className="chips">
+              <span className="muted small">Popular streams:</span>
+              {streams.map((s) => <Link key={s.id} to={`/domestic?stream=${s.id}`} className="chip">{s.name}</Link>)}
+            </div>
+            <div className="chips">
+              <span className="muted small">Study abroad:</span>
+              {countries.map((c) => <Link key={c.id} to={`/international/${c.id}`} className="chip">{c.flag} {c.name}</Link>)}
+            </div>
+          </form>
         </div>
       </section>
 
       <section className="section section--cream">
         <div className="container">
-          <SectionHead eyebrow="Study abroad" title="Popular study destinations" intro="Compare tuition, living costs, work rights and visa pathways across the world’s most sought-after education destinations." action={<Link to="/international" className="link-arrow">All destinations →</Link>} />
-          <div className="dest-grid">
-            {countries.map((c) => (
-              <Link key={c.id} to={`/international/${c.id}`} className="dest">
-                <span className="dest__flag" aria-hidden>{c.flag}</span>
-                <h3>{c.name}</h3>
-                <p>{c.tagline}</p>
-                <span className="dest__meta">{c.intakes.join(' · ')}</span>
-              </Link>
-            ))}
+          <SectionHead eyebrow="Scholarships & financial guidance" title="Plan how to fund your education" intro="All costs and scholarship amounts are indicative. We help you apply, but approval of loans and scholarships rests with the lender or awarding body." action={<Link to="/scholarships" className="link-arrow">Financial guidance →</Link>} />
+          <div className="tools-grid">
+            {financeCards.map(([t, d, to]) => <Link key={t} to={to} className="tool"><h3>{t}</h3><p>{d}</p><span className="link-arrow">Open →</span></Link>)}
           </div>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
-          <SectionHead eyebrow="Universities" title="Featured institutions" intro="A glimpse of the universities our students join every year, in India and abroad." action={<Link to="/course-finder" className="link-arrow">Search all programmes →</Link>} />
-          <div className="uni-grid">
-            {featured.map((u) => (
-              <Link key={u.id} to={u.path} className="uni-card">
-                <div className="uni-card__top">
-                  <Monogram name={u.name} />
-                  <span className={`tag tag--${u.region}`}>{u.region === 'domestic' ? 'India' : `${u.flag} ${u.countryName}`}</span>
-                </div>
-                <h3>{u.name}</h3>
-                <p className="muted">{u.location}</p>
-                <p className="uni-card__rank">{u.ranking}</p>
-              </Link>
-            ))}
+          <SectionHead eyebrow="Why choose iEducation" title="Guidance you can trust" />
+          <div className="why-grid">
+            {why.map(([t, d]) => <div key={t} className="why"><h3>{t}</h3><p>{d}</p></div>)}
           </div>
-          {!student && <p className="gate-note">🔒 Register for free to unlock full university profiles, fees, eligibility and deadlines.</p>}
         </div>
       </section>
 
       <section className="section section--navy">
         <div className="container">
-          <SectionHead eyebrow="How it works" title="Five steps from aspiration to admission" align="center" />
+          <SectionHead eyebrow="How our admission process works" title="Five clear steps" align="center" />
           <ol className="steps">
             {steps.map(([t, d], i) => (
               <li key={t}><span className="steps__num">{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{d}</p></li>
@@ -139,65 +149,37 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
-        <div className="container">
-          <SectionHead eyebrow="Smart tools" title="Plan with clarity" />
-          <div className="tools-grid">
-            {[
-              ['Course finder', 'Filter programmes by level, discipline, country and budget.', '/course-finder'],
-              ['Compare colleges', 'Side-by-side fees, rankings, eligibility and scholarships.', '/compare'],
-              ['Eligibility checker', 'See which programmes match your marks and test scores.', '/eligibility'],
-              ['Scholarships', 'Government, university and global scholarships in one place.', '/scholarships'],
-            ].map(([t, d, to]) => (
-              <Link key={t} to={to} className="tool"><h3>{t}</h3><p>{d}</p><span className="link-arrow">Open →</span></Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="section section--cream">
         <div className="container">
-          <SectionHead eyebrow="Student voices" title="Stories of achievement" align="center" />
-          <div className="testimonials">
-            {testimonials.map((t) => (
-              <figure key={t.name} className="testimonial">
-                <blockquote>“{t.quote}”</blockquote>
-                <figcaption><b>{t.name}</b><span>{t.detail}</span></figcaption>
-              </figure>
-            ))}
-          </div>
+          <SectionHead eyebrow="Student success stories" title="In our students’ words" align="center" />
+          {successStories.length ? (
+            <div className="testimonials">
+              {successStories.map((t) => (
+                <figure key={t.name} className="testimonial">
+                  <blockquote>“{t.quote}”</blockquote>
+                  <figcaption><b>{t.name}</b><span>{t.detail}</span></figcaption>
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <p className="center muted stories-empty">We publish real student stories here only with each student’s written consent. Our first stories are on their way.</p>
+          )}
         </div>
       </section>
 
-      <section className="section">
-        <div className="container">
-          <SectionHead eyebrow="Insights" title="News, notifications & guides" action={<Link to="/blog" className="link-arrow">View all →</Link>} />
-          <div className="blog-grid">
-            {blogPosts.slice(0, 3).map((p) => (
-              <Link key={p.slug} to={`/blog/${p.slug}`} className="blog-card">
-                <span className="eyebrow">{p.category}</span>
-                <h3>{p.title}</h3>
-                <p>{p.excerpt}</p>
-                <span className="muted small">{fmtDate(p.date)} · {p.readTime} read</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section cta-section">
+      <section className="section cta-section" id="enquire">
         <div className="container cta-grid">
           <div>
-            <span className="eyebrow eyebrow--gold">Start today</span>
-            <h2>Talk to an admission expert — free.</h2>
-            <p>Share a few details and a counsellor will call you within one working day with a personalised plan for your goals, scores and budget.</p>
-            <ul className="checklist">
-              <li>Shortlist of best-fit universities</li>
-              <li>Scholarship & education-loan options</li>
-              <li>Application and visa timeline</li>
+            <span className="eyebrow eyebrow--gold">Contact & enquiry</span>
+            <h2>Start your admission journey today.</h2>
+            <p>Send your details and a counsellor will call you back, usually within one working day.</p>
+            <ul className="contact-quick">
+              <li><span>Call</span><a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`}>{CONTACT.phone}</a></li>
+              <li><span>WhatsApp</span><a href={waLink(CONTACT.whatsapp, 'Hi iEducation, I need admission guidance.')} target="_blank" rel="noreferrer">{CONTACT.phone}</a></li>
+              <li><span>Hours</span>{CONTACT.hours}</li>
             </ul>
           </div>
-          <EnquiryForm type="enquiry" />
+          <EnquiryForm />
         </div>
       </section>
     </>

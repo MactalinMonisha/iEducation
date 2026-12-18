@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import useSEO from '../hooks/useSEO';
 import { uniById } from '../data';
 import { countryById } from '../data/international';
-import { EnquiryForm, Monogram } from '../components/Common';
+import { Monogram } from '../components/Common';
+import { EnquiryForm } from '../components/EnquiryForm';
 import { CompareBar } from '../components/UniCard';
 import { ProgrammeTable } from './DomesticDetail';
 import useCompare from '../hooks/useCompare';
@@ -63,7 +64,7 @@ export default function IntlUniversity() {
             </div>
 
             <h2>Courses & programmes</h2>
-            <ProgrammeTable programs={u.programs} showSpecs={false} onApply={apply} />
+            <ProgrammeTable programs={u.programs} uniId={u.id} showSpecs={false} onApply={apply} />
 
             <h2>Eligibility requirements</h2>
             <ul className="checklist">

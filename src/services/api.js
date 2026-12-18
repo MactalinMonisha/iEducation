@@ -4,7 +4,8 @@
 // as a demo out of the box. Replace the `db` helpers with fetch calls to your
 // API when the backend is ready — the function signatures are the contract.
 
-import { counsellors } from '../data/content';
+import { counsellors, CONTACT } from '../data/content';
+import { countryById } from '../data/international';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
 const KEY = 'ieducation_db_v1';
@@ -125,6 +126,36 @@ function autoAssign(db, region) {
   const counts = pool.map((c) => db.leads.filter((l) => l.counsellorId === c.id).length);
   return pool[counts.indexOf(Math.min(...counts))]?.id || null;
 }
+// ---------- Delivering enquiries to iEducation ----------
+// Interim delivery until the secure database is live: the enquiry opens in WhatsApp,
+// addressed to iEducation's number, for the student to send.
+const PREF_LABEL = { domestic: 'Admission in India', international: 'Study abroad', undecided: 'Not sure yet' };
+export function enquiryText(l) {
+  const lines = [
+    `New iEducation enquiry (ref ${l.id.toUpperCase()})`,
+    `Type: ${l.type}`,
+    `Name: ${l.name}`,
+    `Mobile: ${l.phone}`,
+    `Email: ${l.email}`,
+    l.educationLevel && `Education level: ${l.educationLevel}`,
+    l.course && `Interested course: ${l.course}`,
+    `Preference: ${PREF_LABEL[l.region] || l.region}`,
+    l.country && `Country: ${countryById[l.country]?.name || l.country}`,
+    l.university && `University: ${l.university}`,
+    ...(l.details ? Object.entries(l.details).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`) : []),
+    l.message && `Message: ${l.message}`,
+    `Updates by WhatsApp: ${l.consent?.whatsapp ? 'yes' : 'no'} · Email: ${l.consent?.email ? 'yes' : 'no'}`,
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+export function enquiryWhatsAppLink(l) {
+  return `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(enquiryText(l))}`;
+}
+export function sendToIEducation(l) {
+  // Called inside the submit handler (a user action), so the browser allows the new tab.
+  try { window.open(enquiryWhatsAppLink(l), '_blank', 'noopener'); } catch { /* ignore */ }
+}
+
 export function updateLead(id, patch) {
   return mutate((db) => {
     const l = db.leads.find((x) => x.id === id);

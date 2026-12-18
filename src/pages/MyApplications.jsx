@@ -2,14 +2,16 @@ import { Link } from 'react-router-dom';
 import useSEO from '../hooks/useSEO';
 import useDB from '../hooks/useDB';
 import { useAuth } from '../context/AuthContext';
-import { PageHero, EnquiryForm } from '../components/Common';
+import { useState } from 'react';
+import { PageHero } from '../components/Common';
+import { EnquiryForm } from '../components/EnquiryForm';
 import { APP_STAGES } from '../services/api';
 import { counsellors, CONTACT } from '../data/content';
 import { countryById } from '../data/international';
 import { fmtDate, waLink } from '../utils';
 
 export default function MyApplications() {
-  useSEO('My Applications', 'Track your enquiries, applications and counselling appointments with iEducation.');
+  useSEO('My Enquiries', 'Your iEducation enquiries, academic details and counselling appointments.');
   const { student } = useAuth();
   const db = useDB();
   const mine = db.leads.filter((l) => l.studentId === student.id || l.email?.toLowerCase() === student.email.toLowerCase()).filter((l) => l.type !== 'newsletter');
@@ -46,6 +48,8 @@ export default function MyApplications() {
               );
             })}
 
+            <AcademicDetails />
+
             <h2>Counselling appointments</h2>
             {appts.length === 0 ? <p className="empty">No sessions booked. <Link to="/counselling">Book a free session →</Link></p> : (
               <ul className="appt-list">
@@ -68,5 +72,36 @@ export default function MyApplications() {
         </div>
       </section>
     </>
+  );
+}
+
+// Optional academic details students add after registering (Phase 2 profile foundation).
+function AcademicDetails() {
+  const { student, updateProfile } = useAuth();
+  const a = student.academic || {};
+  const [f, setF] = useState({ board: a.board || '', marks10: a.marks10 || '', marks12: a.marks12 || '', stream: a.stream || '', ugDegree: a.ugDegree || '', ugScore: a.ugScore || '', entrance: a.entrance || '', english: a.english || '', budget: a.budget || '' });
+  const [saved, setSaved] = useState(false);
+  const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setSaved(false); };
+  return (
+    <form className="card academic" onSubmit={(e) => { e.preventDefault(); updateProfile({ academic: f }); setSaved(true); }}>
+      <h3>Academic details</h3>
+      <p className="muted small">Optional. These help your counsellor give precise advice.</p>
+      <div className="grid-3">
+        <label>School board<input value={f.board} onChange={set('board')} placeholder="CBSE, State Board…" /></label>
+        <label>Class 10 marks (%)<input type="number" min="0" max="100" value={f.marks10} onChange={set('marks10')} /></label>
+        <label>Class 12 marks (%)<input type="number" min="0" max="100" value={f.marks12} onChange={set('marks12')} /></label>
+      </div>
+      <div className="grid-3">
+        <label>Class 12 stream<input value={f.stream} onChange={set('stream')} placeholder="PCM, PCB, Commerce…" /></label>
+        <label>Degree (if any)<input value={f.ugDegree} onChange={set('ugDegree')} placeholder="B.E. CSE…" /></label>
+        <label>Degree score<input value={f.ugScore} onChange={set('ugScore')} placeholder="% or CGPA" /></label>
+      </div>
+      <div className="grid-3">
+        <label>Entrance exam scores<input value={f.entrance} onChange={set('entrance')} placeholder="JEE, NEET, CAT, GRE…" /></label>
+        <label>English test<input value={f.english} onChange={set('english')} placeholder="IELTS 7.0…" /></label>
+        <label>Budget per year (₹)<input value={f.budget} onChange={set('budget')} /></label>
+      </div>
+      <div className="btn-row"><button className="btn btn--navy btn--sm">Save details</button>{saved && <span className="small text-success">Saved</span>}</div>
+    </form>
   );
 }

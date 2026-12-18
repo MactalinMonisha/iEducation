@@ -1,66 +1,112 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import useSEO from '../hooks/useSEO';
-import { PageHero, SectionHead, EnquiryForm } from '../components/Common';
+import { PageHero, SectionHead } from '../components/Common';
+import { EnquiryForm } from '../components/EnquiryForm';
 import UniCard, { CompareBar } from '../components/UniCard';
-import { allUniversities } from '../data';
-import { domesticDisciplines, domesticStates } from '../data/domestic';
-import { scholarships } from '../data/content';
+import { allUniversities, allPrograms, streams, streamById } from '../data';
+import { domesticStates } from '../data/domestic';
+import { inr } from '../utils';
 
-const entranceExams = [
-  ['JEE Main / Advanced', 'Engineering at IITs, NITs, IIITs and many private universities'],
-  ['NEET-UG', 'MBBS, BDS, AYUSH and allied medical programmes'],
-  ['CUET-UG / PG', 'Central universities including Delhi University'],
-  ['TNEA', 'Tamil Nadu engineering admissions (merit-based)'],
-  ['CAT / XAT / SNAP', 'MBA and PGDM programmes'],
-  ['CLAT / SLAT', 'Integrated and LL.B law programmes'],
+const admissionSteps = [
+  'Choose a stream and shortlist courses with a counsellor',
+  'Register for the right entrance exams before their deadlines',
+  'Prepare and appear for the exams; track results and cut-offs',
+  'Take part in counselling or apply directly to colleges',
+  'Confirm your seat, pay fees and complete document verification',
 ];
 
 export default function Domestic() {
-  useSEO('Domestic Admissions in India', 'Admission guidance for top universities and colleges in India – engineering, medicine, management, law and sciences. Courses, eligibility, fees, scholarships and deadlines.');
+  const [params, setParams] = useSearchParams();
+  const stream = streamById[params.get('stream')] || null;
+  useSEO(stream ? `${stream.name} Admissions in India` : 'Domestic Admissions in India', stream ? `${stream.name} admissions in India: colleges, courses, eligibility, entrance exams and admission procedures. Free guidance from iEducation.` : 'Admission guidance for colleges in India: engineering, medical and allied health sciences, arts and science, commerce and management, law and more.');
   const [q, setQ] = useState('');
   const [state, setState] = useState('');
-  const [discipline, setDiscipline] = useState('');
   const [level, setLevel] = useState('');
-  const [sort, setSort] = useState('rank');
 
+  const setStream = (id) => { const p = new URLSearchParams(params); id ? p.set('stream', id) : p.delete('stream'); setParams(p); };
+
+  const programs = useMemo(() => allPrograms.filter((p) => p.uni.region === 'domestic' && (!stream || p.stream === stream.id)), [stream]);
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
     return allUniversities
       .filter((u) => u.region === 'domestic')
+      .filter((u) => !stream || programs.some((p) => p.uni.id === u.id))
       .filter((u) => !state || u.state === state)
-      .filter((u) => !discipline || u.programs.some((p) => p.discipline === discipline))
       .filter((u) => !level || u.programs.some((p) => p.level === level))
       .filter((u) => !term || [u.name, u.short, u.city, ...u.programs.map((p) => p.name)].join(' ').toLowerCase().includes(term))
-      .sort((a, b) => (sort === 'rank' ? b.rankScore - a.rankScore : sort === 'fee' ? Math.min(...a.programs.map((p) => p.fee)) - Math.min(...b.programs.map((p) => p.fee)) : a.name.localeCompare(b.name)));
-  }, [q, state, discipline, level, sort]);
+      .sort((a, b) => b.rankScore - a.rankScore);
+  }, [q, state, level, stream, programs]);
 
   return (
     <>
-      <PageHero eyebrow="Domestic admissions" title="Study at India’s leading universities" intro="Undergraduate and postgraduate admissions across engineering, medicine, management, law, liberal arts and sciences — with expert counselling for every entrance exam and state process." />
+      <PageHero eyebrow="Domestic admissions" title={stream ? stream.name : 'Study at the right college in India'} intro={stream ? stream.text : 'Explore courses by stream, check eligibility and entrance exams, and get free counselling for every admission process.'} />
 
-      <section className="section">
+      <section className="section section--tight">
         <div className="container">
-          <div className="filters card">
-            <input type="search" placeholder="Search university, city or course…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
-            <select value={state} onChange={(e) => setState(e.target.value)} aria-label="State"><option value="">All states</option>{domesticStates.map((s) => <option key={s}>{s}</option>)}</select>
-            <select value={discipline} onChange={(e) => setDiscipline(e.target.value)} aria-label="Discipline"><option value="">All disciplines</option>{domesticDisciplines.map((s) => <option key={s}>{s}</option>)}</select>
-            <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Level"><option value="">UG & PG</option><option value="UG">Undergraduate</option><option value="PG">Postgraduate</option></select>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="rank">Sort: Reputation</option><option value="fee">Sort: Lowest fee</option><option value="name">Sort: A–Z</option></select>
+          <div className="stream-grid" role="list">
+            {streams.map((s) => (
+              <button key={s.id} role="listitem" className={`stream ${stream?.id === s.id ? 'is-active' : ''}`} onClick={() => setStream(stream?.id === s.id ? '' : s.id)} aria-pressed={stream?.id === s.id}>
+                <span className="stream__icon" aria-hidden>{s.icon}</span>
+                <b>{s.name}</b>
+                <small>{s.text}</small>
+              </button>
+            ))}
           </div>
-          <p className="muted result-count">{list.length} universities</p>
+          {stream && <p className="center mt-sm"><button className="linklike" onClick={() => setStream('')}>Show all streams</button></p>}
+        </div>
+      </section>
+
+      {stream && (
+        <section className="section section--cream section--tight">
+          <div className="container two-col">
+            <div>
+              <SectionHead eyebrow="Courses" title={`${stream.name} courses`} />
+              {programs.length ? (
+                <ul className="course-mini">
+                  {programs.map((p) => (
+                    <li key={p.key}>
+                      <Link to={p.path}><b>{p.name}</b></Link>
+                      <span className="muted small">{p.uni.short || p.uni.name} · {p.level} · {p.duration} · {inr(p.fee)}/yr*</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="empty">We are adding colleges for this stream. Ask a counsellor for current options.</p>}
+              <p className="fine">*Indicative annual tuition; confirm with the institution.</p>
+            </div>
+            <div>
+              <SectionHead eyebrow="Entrance exams" title="Exams for this stream" />
+              <ul className="checklist">{stream.exams.map((e) => <li key={e}>{e}</li>)}</ul>
+              <EnquiryForm compact title={`Get ${stream.name.toLowerCase()} guidance`} defaults={{ region: 'domestic' }} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="section" id="colleges">
+        <div className="container">
+          <SectionHead eyebrow="Colleges & universities" title={stream ? `Colleges offering ${stream.name.toLowerCase()}` : 'Colleges and universities in India'} />
+          <div className="filters card filters--4">
+            <input type="search" placeholder="Search college, city or course…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
+            <select value={state} onChange={(e) => setState(e.target.value)} aria-label="State"><option value="">All states</option>{domesticStates.map((s) => <option key={s}>{s}</option>)}</select>
+            <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Level"><option value="">UG & PG</option><option value="UG">Undergraduate</option><option value="PG">Postgraduate</option></select>
+          </div>
+          <p className="muted result-count">{list.length} colleges · information is indicative and being verified</p>
           <div className="uni-list">
             {list.map((u) => <UniCard key={u.id} u={u} />)}
-            {!list.length && <p className="empty">No universities match your filters. <button className="linklike" onClick={() => { setQ(''); setState(''); setDiscipline(''); setLevel(''); }}>Reset filters</button></p>}
+            {!list.length && <p className="empty">No colleges match these filters.</p>}
           </div>
         </div>
       </section>
 
-      <section className="section section--cream">
+      <section className="section section--cream" id="exams">
         <div className="container">
-          <SectionHead eyebrow="Entrance exams" title="Know your admission route" intro="Most Indian programmes admit through a national or state entrance exam. We help you prepare, register and navigate counselling." />
-          <div className="exam-grid">
-            {entranceExams.map(([t, d]) => <div key={t} className="exam"><h3>{t}</h3><p>{d}</p></div>)}
+          <SectionHead eyebrow="Entrance exams" title="Entrance exams by stream" intro="Most programmes admit through a national, state or university entrance exam. Dates change every year — we track them for you." />
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>Stream</th><th>Main entrance exams</th></tr></thead>
+              <tbody>{streams.map((s) => <tr key={s.id}><td><button className="linklike" onClick={() => setStream(s.id)}>{s.name}</button></td><td>{s.exams.join(' · ')}</td></tr>)}</tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -68,15 +114,11 @@ export default function Domestic() {
       <section className="section">
         <div className="container two-col">
           <div>
-            <SectionHead eyebrow="Financial support" title="Scholarships in India" />
-            <ul className="sch-list">
-              {scholarships.filter((s) => s.region === 'domestic').map((s) => (
-                <li key={s.name}><h3>{s.name}</h3><p className="muted">{s.provider} · <b>{s.amount}</b></p><p>{s.eligibility}</p></li>
-              ))}
-            </ul>
-            <Link to="/scholarships?region=domestic" className="link-arrow">All scholarships →</Link>
+            <SectionHead eyebrow="Admission procedure" title="How admission in India works" />
+            <ol className="timeline">{admissionSteps.map((s) => <li key={s}>{s}</li>)}</ol>
+            <p>Need help with counselling or choice filling? <Link to="/career-guidance">Request free career guidance</Link>.</p>
           </div>
-          <EnquiryForm title="Need help with Indian admissions?" defaults={{ region: 'domestic' }} />
+          <EnquiryForm title="Ask about admissions in India" defaults={{ region: 'domestic' }} />
         </div>
       </section>
       <CompareBar />

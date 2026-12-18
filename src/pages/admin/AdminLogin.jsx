@@ -28,7 +28,7 @@ export default function AdminLogin() {
         <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></label>
         {err && <p className="form-error">{err}</p>}
         <button className="btn btn--navy btn--block">Log in</button>
-        <p className="notice small">Demo credentials: <b>{DEMO_ADMIN.email}</b> / <b>{DEMO_ADMIN.password}</b>. Replace with server-side authentication before launch.</p>
+        {DEMO_ADMIN && <p className="notice small">Local demo only: <b>{DEMO_ADMIN.email}</b> / <b>{DEMO_ADMIN.password}</b>. Not available on the public site.</p>}
         <p className="center small"><Link to="/">← Back to website</Link></p>
       </form>
     </div>

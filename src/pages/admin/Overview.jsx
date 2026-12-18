@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import useDB from '../../hooks/useDB';
-import { Kpi, counsellorName, countryName, todayISO, BarList, countBy } from './shared';
+import { Kpi, counsellorName, countryName, todayISO, BarList, countBy, regionLabel } from './shared';
 import { fmtDate } from '../../utils';
 import { toggleFollowUp } from '../../services/api';
 
@@ -57,7 +57,7 @@ export default function Overview() {
                 {leads.slice(0, 8).map((l) => (
                   <tr key={l.id}>
                     <td><Link to={`/admin/leads?open=${l.id}`}><b>{l.name}</b></Link></td>
-                    <td><span className={`tag tag--${l.region}`}>{l.region === 'domestic' ? 'Domestic' : 'Intl'}</span> {l.type}</td>
+                    <td><span className={`tag tag--${l.region}`}>{regionLabel(l.region)}</span> {l.type}</td>
                     <td>{l.course || l.university || countryName(l.country) || '—'}</td>
                     <td>{l.source}</td>
                     <td>{counsellorName(l.counsellorId)}</td>

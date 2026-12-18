@@ -3,6 +3,7 @@ import { countryById } from '../../data/international';
 
 export const counsellorName = (id) => counsellors.find((c) => c.id === id)?.name || 'Unassigned';
 export const countryName = (id) => (id ? countryById[id]?.name || id : '');
+export const regionLabel = (r) => ({ domestic: 'Domestic', international: 'International', undecided: 'Not sure yet' }[r] || r);
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 
 export function countBy(items, keyFn) {

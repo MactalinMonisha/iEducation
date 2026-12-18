@@ -4,6 +4,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import { RequireStudent, RequireAdmin } from './components/Common';
 import { trackPageView } from './services/analytics';
+import { ADMIN_ENABLED } from './context/AuthContext';
 
 import Home from './pages/Home';
 import Auth from './pages/Auth';
@@ -13,9 +14,12 @@ import International from './pages/International';
 import CountryPage from './pages/CountryPage';
 import IntlUniversity from './pages/IntlUniversity';
 import CourseFinder from './pages/CourseFinder';
+import CoursePage from './pages/CoursePage';
 import Compare from './pages/Compare';
 import Eligibility from './pages/Eligibility';
 import Scholarships from './pages/Scholarships';
+import CareerGuidance from './pages/CareerGuidance';
+import About from './pages/About';
 import MyApplications from './pages/MyApplications';
 import Counselling from './pages/Counselling';
 import { BlogList, BlogPost } from './pages/Blog';
@@ -34,14 +38,13 @@ import Reports from './pages/admin/Reports';
 function SiteLayout() {
   return (
     <>
+      <a href="#main" className="skip-link">Skip to content</a>
       <Header />
       <main id="main"><Outlet /></main>
       <Footer />
     </>
   );
 }
-
-const gated = (el) => <RequireStudent>{el}</RequireStudent>;
 
 export default function App() {
   const { pathname, search, hash } = useLocation();
@@ -54,40 +57,46 @@ export default function App() {
   return (
     <Routes>
       <Route element={<SiteLayout />}>
-        {/* Public pages – indexable for SEO & ad landing */}
+        {/* All content is public so students can browse freely and Google can index it. */}
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Auth />} />
-        <Route path="/register" element={<Auth initialMode="register" />} />
+        <Route path="/domestic" element={<Domestic />} />
+        <Route path="/domestic/:id" element={<DomesticDetail />} />
+        <Route path="/international" element={<International />} />
+        <Route path="/international/university/:id" element={<IntlUniversity />} />
+        <Route path="/international/:countryId" element={<CountryPage />} />
+        <Route path="/career-guidance" element={<CareerGuidance />} />
+        <Route path="/course-finder" element={<CourseFinder />} />
+        <Route path="/course/:key" element={<CoursePage />} />
+        <Route path="/compare" element={<Compare />} />
+        <Route path="/eligibility" element={<Eligibility />} />
+        <Route path="/scholarships" element={<Scholarships />} />
+        <Route path="/counselling" element={<Counselling />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/blog" element={<BlogList />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/faq" element={<Faq />} />
-        <Route path="/contact" element={<Contact />} />
         <Route path="/study-abroad" element={<Landing variant="international" />} />
         <Route path="/admissions-india" element={<Landing variant="domestic" />} />
+        <Route path="/register" element={<Auth initialMode="register" />} />
+        <Route path="/login" element={<Auth initialMode="login" />} />
 
-        {/* Main content – requires student registration / login */}
-        <Route path="/domestic" element={gated(<Domestic />)} />
-        <Route path="/domestic/:id" element={gated(<DomesticDetail />)} />
-        <Route path="/international" element={gated(<International />)} />
-        <Route path="/international/university/:id" element={gated(<IntlUniversity />)} />
-        <Route path="/international/:countryId" element={gated(<CountryPage />)} />
-        <Route path="/course-finder" element={gated(<CourseFinder />)} />
-        <Route path="/compare" element={gated(<Compare />)} />
-        <Route path="/eligibility" element={gated(<Eligibility />)} />
-        <Route path="/scholarships" element={gated(<Scholarships />)} />
-        <Route path="/my-applications" element={gated(<MyApplications />)} />
-        <Route path="/counselling" element={gated(<Counselling />)} />
+        {/* Phase 2 foundation: the student dashboard needs a login. */}
+        <Route path="/my-applications" element={<RequireStudent><MyApplications /></RequireStudent>} />
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      <Route path="/admin/login" element={<AdminLogin />} />
-      <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
-        <Route index element={<Overview />} />
-        <Route path="leads" element={<Leads />} />
-        <Route path="students" element={<Students />} />
-        <Route path="appointments" element={<Appointments />} />
-        <Route path="reports" element={<Reports />} />
-      </Route>
+      {/* Demo admin: available only in local development until secure server-side login exists. */}
+      {ADMIN_ENABLED && <Route path="/admin/login" element={<AdminLogin />} />}
+      {ADMIN_ENABLED && (
+        <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
+          <Route index element={<Overview />} />
+          <Route path="leads" element={<Leads />} />
+          <Route path="students" element={<Students />} />
+          <Route path="appointments" element={<Appointments />} />
+          <Route path="reports" element={<Reports />} />
+        </Route>
+      )}
     </Routes>
   );
 }

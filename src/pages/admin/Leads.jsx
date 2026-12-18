@@ -4,7 +4,7 @@ import useDB from '../../hooks/useDB';
 import { LEAD_STATUSES, APP_STAGES, updateLead, addFollowUp, toggleFollowUp, addNote } from '../../services/api';
 import { counsellors } from '../../data/content';
 import { countries } from '../../data/international';
-import { counsellorName, countryName, todayISO, downloadCSV } from './shared';
+import { counsellorName, countryName, todayISO, downloadCSV, regionLabel } from './shared';
 import { fmtDate, fmtDateTime, waLink, mailLink } from '../../utils';
 
 const TEMPLATES = {
@@ -63,7 +63,7 @@ export default function Leads() {
       </div>
 
       <div className="seg">
-        {[['', 'All'], ['domestic', 'Domestic'], ['international', 'International']].map(([v, l]) => (
+        {[['', 'All'], ['domestic', 'Domestic'], ['international', 'International'], ['undecided', 'Not sure yet']].map(([v, l]) => (
           <button key={v} className={region === v ? 'is-active' : ''} onClick={() => setRegion(v)}>{l} <span className="muted">({db.leads.filter((x) => x.type !== 'newsletter' && (!v || x.region === v)).length})</span></button>
         ))}
         <button className={view === 'due' ? 'is-active' : ''} onClick={() => { const p = new URLSearchParams(params); view === 'due' ? p.delete('view') : p.set('view', 'due'); setParams(p); }}>Follow-ups due</button>
@@ -85,7 +85,7 @@ export default function Leads() {
               return (
                 <tr key={l.id} onClick={() => setOpen(l.id)} className={openId === l.id ? 'is-selected' : ''}>
                   <td><b>{l.name}</b><span className="block muted small">{l.phone || l.email}</span></td>
-                  <td><span className={`tag tag--${l.region}`}>{l.region === 'domestic' ? 'Domestic' : 'International'}</span></td>
+                  <td><span className={`tag tag--${l.region}`}>{regionLabel(l.region)}</span></td>
                   <td>{[countryName(l.country), l.university, l.course].filter(Boolean).join(' · ') || '—'}<span className="block muted small">{l.type}</span></td>
                   <td>{l.source}</td>
                   <td>{counsellorName(l.counsellorId)}</td>
@@ -135,7 +135,7 @@ function LeadDrawer({ lead: l, db, onClose }) {
 
         <section>
           <dl className="dl-grid">
-            <div><dt>Region</dt><dd>{l.region === 'domestic' ? 'Domestic' : 'International'}</dd></div>
+            <div><dt>Region</dt><dd>{regionLabel(l.region)}</dd></div>
             <div><dt>Country</dt><dd>{countryName(l.country) || (l.region === 'domestic' ? 'India' : '—')}</dd></div>
             <div><dt>University</dt><dd>{l.university || '—'}</dd></div>
             <div><dt>Course</dt><dd>{l.course || '—'}</dd></div>

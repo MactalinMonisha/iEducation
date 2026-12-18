@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Update the domain when the site moves to iEducation's own domain. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.ieducation.in/</loc><priority>1.0</priority></url>
-  <url><loc>https://www.ieducation.in/study-abroad</loc><priority>0.9</priority></url>
-  <url><loc>https://www.ieducation.in/admissions-india</loc><priority>0.9</priority></url>
-  <url><loc>https://www.ieducation.in/domestic</loc><priority>0.8</priority></url>
-  <url><loc>https://www.ieducation.in/international</loc><priority>0.8</priority></url>
-  <url><loc>https://www.ieducation.in/scholarships</loc><priority>0.7</priority></url>
-  <url><loc>https://www.ieducation.in/blog</loc><priority>0.7</priority></url>
-  <url><loc>https://www.ieducation.in/faq</loc><priority>0.6</priority></url>
+  <url><loc>https://www.ieducation.in/domestic</loc><priority>0.9</priority></url>
+  <url><loc>https://www.ieducation.in/international</loc><priority>0.9</priority></url>
+  <url><loc>https://www.ieducation.in/career-guidance</loc><priority>0.9</priority></url>
+  <url><loc>https://www.ieducation.in/course-finder</loc><priority>0.8</priority></url>
+  <url><loc>https://www.ieducation.in/scholarships</loc><priority>0.8</priority></url>
+  <url><loc>https://www.ieducation.in/international/uk</loc><priority>0.7</priority></url>
+  <url><loc>https://www.ieducation.in/international/usa</loc><priority>0.7</priority></url>
+  <url><loc>https://www.ieducation.in/international/canada</loc><priority>0.7</priority></url>
+  <url><loc>https://www.ieducation.in/international/australia</loc><priority>0.7</priority></url>
+  <url><loc>https://www.ieducation.in/international/germany</loc><priority>0.7</priority></url>
+  <url><loc>https://www.ieducation.in/international/ireland</loc><priority>0.7</priority></url>
+  <url><loc>https://www.ieducation.in/about</loc><priority>0.6</priority></url>
   <url><loc>https://www.ieducation.in/contact</loc><priority>0.6</priority></url>
+  <url><loc>https://www.ieducation.in/blog</loc><priority>0.6</priority></url>
+  <url><loc>https://www.ieducation.in/faq</loc><priority>0.5</priority></url>
 </urlset>

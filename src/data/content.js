@@ -14,14 +14,14 @@ export const scholarships = [
 ];
 
 export const faqs = [
-  { q: 'Why do I need to register to explore the website?', a: 'Registration lets us personalise university recommendations, save your shortlist and comparisons, track your applications and assign a dedicated counsellor. Your details are never sold to third parties.' },
+  { q: 'Do I need to register to use the website?', a: 'No. You can browse every course, university and country page freely. Registering takes under a minute and lets a counsellor contact you with personalised guidance. Your details are never sold to third parties.' },
   { q: 'Is the counselling session free?', a: 'Yes. Your first one-on-one counselling session (video, phone or in-person) is completely free and without obligation.' },
   { q: 'Do you help with both domestic and international admissions?', a: 'Yes. We guide students for Indian universities (engineering, medicine, management, law, arts & sciences) and for universities in the UK, USA, Canada, Australia, Germany, Ireland, New Zealand, Singapore and more.' },
   { q: 'When should I start preparing for study abroad?', a: 'Ideally 12–18 months before your intended intake. This allows time for tests (IELTS/TOEFL/GRE/GMAT/SAT), shortlisting, applications, scholarships and visa.' },
   { q: 'Can you help with education loans?', a: 'Yes. We work with leading public and private banks and NBFCs to help you compare and apply for secured and unsecured education loans.' },
   { q: 'How accurate are the fees shown on the website?', a: 'Fees and deadlines are indicative and updated periodically. Your counsellor will confirm the latest figures directly with the institution before you apply.' },
   { q: 'Do you assist with visa interviews?', a: 'Yes – documentation review, financial proof guidance, mock visa interviews and pre-departure orientation are all part of our international admissions service.' },
-  { q: 'How do I track my application?', a: 'After you log in, open “My Applications”. Every enquiry and application you submit appears there with its live status, updated by your counsellor.' },
+  { q: 'How do I track my application?', a: 'Your counsellor keeps you updated by phone, WhatsApp or email. An online student dashboard for tracking applications and documents is coming soon.' },
 ];
 
 export const blogPosts = [
@@ -105,7 +105,7 @@ export const blogPosts = [
       'Start with self-assessment: what subjects energise you, and what kind of work environment do you see yourself in?',
       'Research career outcomes, not just course names. Talk to graduates, look at job postings and understand typical salary progression.',
       'Factor in total cost of education and return on investment. A shorter or more affordable programme can sometimes outperform a prestigious but expensive one.',
-      'An iEducation career-guidance session includes a psychometric assessment and a personalised course map.',
+      'A free iEducation career-guidance session can help you turn these questions into a personalised course plan.',
     ],
   },
 ];
@@ -117,18 +117,9 @@ export const counsellors = [
   { id: 'c4', name: 'Rahul Verma', focus: 'Domestic – Management & Law', phone: '919000000004', email: 'rahul@ieducation.in' },
 ];
 
-export const stats = [
-  { value: '5,000+', label: 'Students guided' },
-  { value: '350+', label: 'Partner institutions' },
-  { value: '12', label: 'Study destinations' },
-  { value: '96%', label: 'Visa success rate' },
-];
-
-export const testimonials = [
-  { name: 'Karthik S.', detail: 'MSc Data Science, University of Manchester', quote: 'From shortlisting to my visa, every step was clear. My counsellor even ran three mock interviews with me.' },
-  { name: 'Divya R.', detail: 'B.E. CSE via TNEA', quote: 'The choice-filling strategy session helped me land a branch I didn’t think my cut-off could reach.' },
-  { name: 'Ananya P.', detail: 'Master of IT, University of Melbourne', quote: 'They found me a merit scholarship I had never heard of. Truly a gateway to global education.' },
-];
+// Real student stories only — add one per student, with their written consent to publish.
+// Shape: { name: 'First name + initial', detail: 'Course, University', quote: 'Their words' }
+export const successStories = [];
 
 export const CONTACT = {
   phone: '+91 91500 07212',

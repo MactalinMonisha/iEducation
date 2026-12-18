@@ -4,7 +4,8 @@ import useSEO from '../hooks/useSEO';
 import useDB from '../hooks/useDB';
 import { PageHero } from '../components/Common';
 import { useAuth } from '../context/AuthContext';
-import { bookAppointment } from '../services/api';
+import { bookAppointment, sendToIEducation } from '../services/api';
+import { Consent, Honeypot, validateBasics } from '../components/EnquiryForm';
 import { trackSchedule } from '../services/analytics';
 import { countries } from '../data/international';
 import { CONTACT } from '../data/content';
@@ -23,7 +24,7 @@ function nextDays(n) {
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export default function Counselling() {
-  useSEO('Book Free Counselling', 'Book a free one-on-one admission counselling session with iEducation experts – video, phone or in-person.');
+  useSEO('Book a Free Counselling Slot', 'Book a free one-on-one counselling session with iEducation – video, phone or in person.');
   const { student } = useAuth();
   const db = useDB();
   const days = useMemo(() => nextDays(10), []);
@@ -34,16 +35,24 @@ export default function Counselling() {
   const [country, setCountry] = useState('');
   const [topic, setTopic] = useState('');
   const [done, setDone] = useState(null);
+  const [c, setC] = useState({ name: student?.name || '', phone: student?.phone || '', email: student?.email || '' });
+  const [consent, setConsent] = useState({ contact: false, whatsapp: true, email: true });
+  const [hp, setHp] = useState('');
+  const [err, setErr] = useState('');
   const taken = db.appointments.filter((a) => a.date === date && a.status !== 'Cancelled').map((a) => a.slot);
 
   const book = (e) => {
     e.preventDefault();
-    if (!slot) return;
+    if (!slot || hp) return;
+    const v = validateBasics(c, consent);
+    if (v) return setErr(v);
+    setErr('');
     const a = bookAppointment({
-      studentId: student.id, name: student.name, email: student.email, phone: student.phone, date, slot, mode, topic,
-      lead: { studentId: student.id, name: student.name, email: student.email, phone: student.phone, region, country },
+      studentId: student?.id, name: c.name, email: c.email, phone: c.phone, date, slot, mode, topic,
+      lead: { studentId: student?.id, name: c.name, email: c.email, phone: c.phone, region, country, consent },
     });
     trackSchedule({ mode, region });
+    sendToIEducation({ ...a, type: 'counselling booking', region, country, consent, message: `Requested slot: ${date} ${slot} (${mode}). ${topic}` });
     setDone(a);
   };
 
@@ -55,8 +64,8 @@ export default function Counselling() {
           <div className="card success">
             <span className="success__icon">✓</span>
             <h3>{new Date(done.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} at {done.slot}</h3>
-            <p>{done.mode} · Confirmation sent to {done.email}. {done.mode === 'In-person' ? `Venue: ${CONTACT.address}.` : 'Your counsellor will share the joining details before the session.'}</p>
-            <div className="btn-row"><Link to="/my-applications" className="btn btn--navy btn--sm">View my dashboard</Link><button className="btn btn--ghost btn--sm" onClick={() => { setDone(null); setSlot(''); }}>Book another</button></div>
+            <p>{done.mode} · Your counsellor will confirm by phone or WhatsApp. {done.mode === 'In-person' ? `Venue: ${CONTACT.address}.` : 'Your counsellor will share the joining details before the session.'}</p>
+            <div className="btn-row"><Link to="/" className="btn btn--navy btn--sm">Back to home</Link><button className="btn btn--ghost btn--sm" onClick={() => { setDone(null); setSlot(''); }}>Book another</button></div>
           </div>
         </div></section>
       </>
@@ -90,7 +99,14 @@ export default function Counselling() {
             <label>I’m interested in<select value={region} onChange={(e) => setRegion(e.target.value)}><option value="domestic">Admissions in India</option><option value="international">Study abroad</option></select></label>
             {region === 'international' && <label>Preferred country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">Not decided</option>{countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
             <label>What would you like to discuss?<textarea rows={3} value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. MS in Data Science in Canada with 7.8 CGPA" /></label>
-            <p className="small muted">Booking as <b>{student.name}</b> · {student.email} · +91 {student.phone}</p>
+            <label>Student name<input value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} autoComplete="name" /></label>
+            <div className="grid-2">
+              <label>Mobile<input value={c.phone} onChange={(e) => setC({ ...c, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} inputMode="numeric" autoComplete="tel-national" /></label>
+              <label>Email<input type="email" value={c.email} onChange={(e) => setC({ ...c, email: e.target.value })} autoComplete="email" /></label>
+            </div>
+            <Honeypot value={hp} onChange={setHp} />
+            <Consent value={consent} onChange={setConsent} />
+            {err && <p className="form-error" role="alert">{err}</p>}
             <button className="btn btn--gold btn--block" disabled={!slot}>{slot ? `Confirm ${slot}` : 'Select a time slot'}</button>
           </div>
         </form>

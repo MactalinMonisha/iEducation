@@ -6,8 +6,11 @@ const AuthContext = createContext(null);
 const STUDENT_KEY = 'ie_student';
 const ADMIN_KEY = 'ie_admin';
 
-// Demo admin credentials — replace with real server-side auth before going live.
-export const DEMO_ADMIN = { email: 'admin@ieducation.in', password: 'admin123' };
+// The demo admin runs only in local development (npm run dev). Production builds leave it
+// out entirely, so no credentials ship in the public site. Real staff logins arrive with
+// the secure backend in Phase 1.
+export const ADMIN_ENABLED = import.meta.env.DEV;
+export const DEMO_ADMIN = import.meta.env.DEV ? { email: 'admin@ieducation.in', password: 'admin123' } : null;
 
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -35,9 +38,12 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logoutStudent = useCallback(() => setStudent(null), []);
+  const updateProfile = useCallback((patch) => {
+    setStudent((cur) => (cur ? upsertStudent({ ...cur, ...patch }) : cur));
+  }, []);
 
   const loginAdmin = useCallback((email, password) => {
-    if (email.trim().toLowerCase() === DEMO_ADMIN.email && password === DEMO_ADMIN.password) {
+    if (DEMO_ADMIN && email.trim().toLowerCase() === DEMO_ADMIN.email && password === DEMO_ADMIN.password) {
       setAdmin({ email: DEMO_ADMIN.email, name: 'Admissions Admin' });
       return true;
     }
@@ -46,7 +52,7 @@ export function AuthProvider({ children }) {
   const logoutAdmin = useCallback(() => setAdmin(null), []);
 
   return (
-    <AuthContext.Provider value={{ student, loginStudent, logoutStudent, admin, loginAdmin, logoutAdmin }}>
+    <AuthContext.Provider value={{ student, loginStudent, logoutStudent, updateProfile, admin, loginAdmin, logoutAdmin }}>
       {children}
     </AuthContext.Provider>
   );
